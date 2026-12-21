@@ -13,7 +13,12 @@ description: >-
 # ig-viral
 
 The research skill. Everything else in this pack writes; this one goes and
-looks. Run it monthly, not daily. Formulas last a season.
+looks. Run the full pass monthly. Formulas last a season.
+
+**The daily refresh**, when `/ig-loop` calls it: same accounts, same TSV, only
+the reels posted since the last pass, then re-run `swipe.py`. Ten minutes. It
+exists to catch the reel that is running 10x over its account's median this
+week, which is what `/ig-strategy` ranks next.
 
 One tool lives in this folder and it runs:
 

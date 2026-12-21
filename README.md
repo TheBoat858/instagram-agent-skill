@@ -1,6 +1,6 @@
 # The Instagram agent skill
 
-Thirteen Claude skills that run an Instagram account. Free, MIT, no signup, no
+Seventeen Claude skills that run an Instagram account. Free, MIT, no signup, no
 API key, nothing to connect.
 
 One of them writes your Reels off 26 hook formulas and scores the hook before
@@ -10,7 +10,13 @@ the caption and shows you exactly what the feed shows before the "... more".
 One scores your profile out of 100 and rewrites what lost points. One plans the
 week.
 
-And one is the humanizer, which is the reason the rest are usable. It strips
+And one is the humanizer, which is the reason the rest are usable.
+
+And four of them run as a loop: research finds what is beating its own
+account, strategy ranks the topics you have not made yet, one recording gets
+cut into five versions that each change one thing, and after 24 hours of
+Trial Reels the winner is picked only if the numbers can actually tell them
+apart. The winning hook goes into a ledger the next script reads. It strips
 the em dashes, the slop vocabulary and the invisible watermark characters out
 of a draft, then scores what is left against a five-check panel before you ever
 see it.
@@ -43,7 +49,7 @@ Or as a plugin:
 
 Project-local instead of global: copy the same folders into your repo's
 `.claude/skills/`. No Claude Code at all? Paste any single `SKILL.md` at the top
-of a chat and it runs as a mode. You lose the five Python tools, which is most
+of a chat and it runs as a mode. You lose the eight Python tools, which is most
 of the point of `/ig-reel` and `/ig-human`, but the rest works.
 
 Then spend ten minutes on `templates/voice.md`. Copy it to
@@ -52,7 +58,7 @@ reels and say "write my voice.md from these". Every skill reads that file. It
 matters more here than on other platforms, because you have to say the words
 out loud.
 
-## The thirteen
+## The seventeen
 
 | command | what it does |
 | --- | --- |
@@ -69,11 +75,58 @@ out loud.
 | `/ig-dm` | The keyword delivery, the first message, the collab pitch, and the two follow-ups. Two. |
 | `/ig-repurpose` | One video, podcast or newsletter into a week of reels and carousels that each stand alone. |
 | `/ig-audit` | Post-mortem on what you already posted. Ranks by outlier multiple and sends per reach, not views. |
+| `/ig-strategy` | Ranks the researched topics by evidence across accounts, times whether you have already made it. Recommends one, you pick. |
+| `/ig-edit` | One recording with three hook takes into five cuts, one variable each, with retimed captions and the ffmpeg commands. |
+| `/ig-trial` | Sets up a Trial Reels test so it can be read, then calls CLEAR, LEAN, TIE or TOO EARLY at 24h and logs the result. |
+| `/ig-loop` | The daily cycle end to end: research, strategy, script, edit, test, read, and the winning hook back into the next script. |
 
-## The five tools that actually run
+## The loop
+
+```
+/ig-viral -> /ig-strategy -> /ig-reel -> record -> /ig-edit -> Trial Reels -> /ig-trial
+                                ^                                                |
+                                +---------- winning hook, via the ledger --------+
+```
+
+Three hooks recorded back to back, then the body once. `/ig-edit` cuts:
+
+| cut | what | differs from |
+| --- | --- | --- |
+| V1 | hook 1 + body | control |
+| V2, V3 | hooks 2 and 3 + body | V1, hook only |
+| V4 | payoff line first, then the best hook | the best hook's cut, cold open only |
+| V5 | the best hook, every pause over 0.3s cut | the best hook's cut, pacing only |
+
+Five cuts that differ in everything teach you nothing when one wins. Five that
+each change one thing tell you what this audience wants from an opening.
+
+```bash
+python3 topics.py captured.tsv --themes "pricing, proposals"     # what to make
+python3 variants.py take.srt --hooks hooks.txt --video take.mp4 --render
+python3 trial.py results.tsv --log                               # who won, honestly
+python3 trial.py --history                                       # the running record
+```
+
+```
+TRIAL  ·  5 variants  ·  3,905 views  ·  ranked by hold at 3s
+  -> V1       812    59.0%   56.0%      17.2      27.1  Proposals used to take me five hours.
+     V4       688    56.0%   50.2%      13.1      21.8  Last month that closed $18,000 in two
+     ...
+  VERDICT  LEAN   V1 vs V4 on hold at 3s  (z = 1.17)
+  V1 is probably better, not proven. Fine to post it. Log it as a lean, not a win.
+```
+
+Five trial reels at 800 views each will always have a "best" one. Most days the
+gap between first and second is noise, so `trial.py` runs a two-proportion
+test on skip rate before it names anything, and says TIE when it is a tie. No
+single test proves a formula. The ledger does, once a formula has won three.
+
+## The tools that actually run
 
 No dependencies, no network, nothing uploaded. They run on your machine, on
-your text.
+your text. The one exception is `variants.py --render`, which calls ffmpeg if
+you have it; without it, it writes the ffmpeg commands and the captions and
+you run them wherever you edit.
 
 ### Hooks
 
@@ -323,6 +376,9 @@ skills/ig-human/humanize.py        the three cleaning passes
 skills/ig-human/detect.py          the five-check panel
 skills/ig-viral/swipe.py           outlier ranking and formula classification
 skills/ig-profile/rubric.json      the 100-point profile score
+skills/ig-strategy/topics.py       evidence x novelty x fit topic ranking
+skills/ig-edit/variants.py         one take to five one-variable cuts, ffmpeg + captions
+skills/ig-trial/trial.py           trial reels verdict, the hook ledger and its history
 templates/voice.md                 your voice profile. Fill this in first.
 ```
 

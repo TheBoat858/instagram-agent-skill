@@ -39,6 +39,14 @@ python3 beats.py script.txt --target 30     # timed beat sheet before you shoot
 4. If `~/.claude/instagram/swipe.md` exists, read it. `/ig-viral` writes that
    file, and it is the user's own evidence about which formulas are working in
    their niche right now. It beats the defaults in this file.
+5. If `~/.claude/instagram/hooks-ledger.tsv` exists, run
+   `python3 ../ig-trial/trial.py --history`. That is the record of this
+   account's own Trial Reels tests, written by `/ig-trial`, and it outranks the
+   swipe file: what won for this audience beats what won for someone else's.
+   Make one of the three hooks the formula with the best record here, write
+   the other two as challengers, and never offer a formula the ledger says has
+   lost twice and never won. Say which hook is the incumbent and which are
+   challengers.
 
 ## The shape
 
@@ -95,6 +103,11 @@ Reply "yes" to log it, or tell me what to change.
 **7. Never publish.** This skill produces a script. The user shoots it and
 posts it. On "yes", append to `~/.claude/instagram/log.md` with the date, the
 hook formula used and the first line, so `/ig-audit` has a history later.
+
+**8. If the user is testing, keep all three.** In the `/ig-loop` workflow the
+user records all three hooks and `/ig-edit` cuts five versions. Write the three
+spoken lines to `hooks.txt`, best first, and tell them to record the three
+hooks back to back and then the body once.
 
 ## On-screen text is a separate script
 
